@@ -43,7 +43,7 @@ During natural disasters and humanitarian crises, traditional donation channels 
 - **Public deployed contract address:** `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
 - **Public event contract address:** `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
 - **Verifiable event transaction hash and link:** [`6bf536e42acb15cfeb2652bb3a44f83ef29303dfcb9bafe19899cf45dcac54ab`](https://stellar.expert/explorer/testnet/tx/6bf536e42acb15cfeb2652bb3a44f83ef29303dfcb9bafe19899cf45dcac54ab)
-- **Live demo:** Add your deployed Vercel/Netlify URL here if available
+- **Live demo:** https://aid-solve.vercel.app/
 
 ## ✨ Features
 

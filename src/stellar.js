@@ -3,7 +3,6 @@ import {
   TransactionBuilder,
   Horizon,
   BASE_FEE,
-  Memo,
   rpc,
   xdr,
   nativeToScVal,
