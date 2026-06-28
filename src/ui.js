@@ -6,10 +6,13 @@ const elements = {
   walletDisconnected: () => $('walletDisconnected'),
   walletConnected: () => $('walletConnected'),
   walletAddress: () => $('walletAddress'),
+  walletModePill: () => $('walletModePill'),
   connectBtn: () => $('connectBtn'),
+  connectWatchBtn: () => $('connectWatchBtn'),
   disconnectBtn: () => $('disconnectBtn'),
   copyAddressBtn: () => $('copyAddressBtn'),
   freighterHint: () => $('freighterHint'),
+  watchHint: () => $('watchHint'),
 
   balanceValue: () => $('balanceValue'),
   refreshBalanceBtn: () => $('refreshBalanceBtn'),
@@ -25,6 +28,9 @@ const elements = {
   sendAmount: () => $('sendAmount'),
   sendMemo: () => $('sendMemo'),
   sendBtn: () => $('sendBtn'),
+  transactionStatus: () => $('transactionStatus'),
+  contractLink: () => $('contractLink'),
+  contractStatus: () => $('contractStatus'),
 
   feedbackSuccess: () => $('feedbackSuccess'),
   feedbackFailure: () => $('feedbackFailure'),
@@ -40,6 +46,11 @@ const elements = {
   loadingText: () => $('loadingText'),
 
   toastContainer: () => $('toastContainer'),
+
+  liveEventsSection: () => $('liveEventsSection'),
+  liveEventsStatus: () => $('liveEventsStatus'),
+  liveEventsList: () => $('liveEventsList'),
+  liveEventsEmpty: () => $('liveEventsEmpty'),
 };
 
 
@@ -66,6 +77,24 @@ export function showConnectedState(address) {
   elements.walletConnected().style.display = 'block';
   elements.walletAddress().textContent = truncateAddress(address);
   elements.walletAddress().title = address;
+  if (elements.walletModePill()) {
+    elements.walletModePill().textContent = 'Freighter connected';
+  }
+
+  elements.causesSection().style.display = 'block';
+  elements.sendSection().style.display = 'block';
+
+  elements.feedbackSection().style.display = 'none';
+}
+
+export function showWatchOnlyState(address) {
+  elements.walletDisconnected().style.display = 'none';
+  elements.walletConnected().style.display = 'block';
+  elements.walletAddress().textContent = truncateAddress(address);
+  elements.walletAddress().title = address;
+  if (elements.walletModePill()) {
+    elements.walletModePill().textContent = 'Demo wallet';
+  }
 
   elements.causesSection().style.display = 'block';
   elements.sendSection().style.display = 'block';
@@ -78,6 +107,9 @@ export function showDisconnectedState() {
   elements.walletDisconnected().style.display = 'block';
   elements.walletConnected().style.display = 'none';
   elements.walletAddress().textContent = 'G...';
+  if (elements.walletModePill()) {
+    elements.walletModePill().textContent = 'Disconnected';
+  }
 
   elements.balanceValue().textContent = '—';
 
@@ -98,6 +130,18 @@ export function showFreighterHint() {
 
 export function hideFreighterHint() {
   elements.freighterHint().style.display = 'none';
+}
+
+export function showWatchHint() {
+  if (elements.watchHint()) {
+    elements.watchHint().style.display = 'flex';
+  }
+}
+
+export function hideWatchHint() {
+  if (elements.watchHint()) {
+    elements.watchHint().style.display = 'none';
+  }
 }
 
  
@@ -128,6 +172,9 @@ export function showSuccessState(hash, explorerUrl, amount) {
   elements.txHashValue().textContent = truncateAddress(hash);
   elements.txHashLink().href = explorerUrl;
   elements.txHashLink().title = hash;
+  if (elements.transactionStatus()) {
+    elements.transactionStatus().textContent = 'Confirmed on testnet';
+  }
 
   
   elements.sendSection().style.display = 'none';
@@ -142,6 +189,9 @@ export function showFailureState(errorMessage) {
   elements.feedbackFailure().style.display = 'block';
 
   elements.failureMessage().textContent = errorMessage;
+  if (elements.transactionStatus()) {
+    elements.transactionStatus().textContent = 'Failed';
+  }
 
   elements.feedbackSection().scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -154,6 +204,9 @@ export function resetFeedback() {
   elements.causesSection().style.display = 'block';
   elements.sendSection().style.display = 'block';
   elements.sendForm().reset();
+  if (elements.transactionStatus()) {
+    elements.transactionStatus().textContent = 'Ready for the next contract call';
+  }
 
   elements.sendSection().scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -162,11 +215,72 @@ export function resetFeedback() {
 export function showLoading(message = 'Processing...') {
   elements.loadingOverlay().style.display = 'flex';
   elements.loadingText().textContent = message;
+  if (elements.transactionStatus()) {
+    elements.transactionStatus().textContent = message;
+  }
 }
 
 
 export function hideLoading() {
   elements.loadingOverlay().style.display = 'none';
+}
+
+export function setContractLink(url, contractId) {
+  if (!elements.contractLink()) return;
+  elements.contractLink().href = url;
+  elements.contractLink().textContent = contractId;
+  elements.contractLink().title = contractId;
+}
+
+export function setContractStatus(message) {
+  if (!elements.contractStatus()) return;
+  elements.contractStatus().textContent = message;
+}
+
+export function setTransactionStatus(message) {
+  if (!elements.transactionStatus()) return;
+  elements.transactionStatus().textContent = message;
+}
+
+export function setLiveEventsStatus(message) {
+  if (!elements.liveEventsStatus()) return;
+  elements.liveEventsStatus().textContent = message;
+}
+
+export function renderLiveEvents(events) {
+  const list = elements.liveEventsList();
+  const empty = elements.liveEventsEmpty();
+
+  if (!list || !empty) return;
+
+  if (!events.length) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  list.innerHTML = events.map((event) => `
+    <article class="event-item">
+      <div class="event-item-top">
+        <div>
+          <p class="event-title">${event.activity || 'Contract event'}</p>
+          <p class="event-subtitle">Ledger ${event.ledger} · ${event.ledgerClosedAt || 'pending timestamp'}</p>
+        </div>
+        <span class="status-pill status-pill-live">Live</span>
+      </div>
+      <div class="event-meta-grid">
+        <div>
+          <span class="event-meta-label">Transaction</span>
+          <span class="event-meta-value">${truncateAddress(event.txHash || 'unknown')}</span>
+        </div>
+        <div>
+          <span class="event-meta-label">Event</span>
+          <span class="event-meta-value">${truncateAddress(event.topic?.[0] || 'unknown')}</span>
+        </div>
+      </div>
+    </article>
+  `).join('');
 }
 
  

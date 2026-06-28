@@ -1,8 +1,11 @@
+import { Keypair, rpc } from '@stellar/stellar-sdk';
+import { isConnected, requestAccess } from '@stellar/freighter-api';
+import { SOROBAN_RPC_URL } from './config.js';
 
+const DEMO_WALLET_STORAGE_KEY = 'aidsolve.demo-wallet';
+const rpcServer = new rpc.Server(SOROBAN_RPC_URL);
 
-import { isConnected, requestAccess, getAddress } from '@stellar/freighter-api';
-
-let connectedAddress = null;
+let connectedWallet = null;
 
 
  
@@ -37,10 +40,15 @@ export async function connectWallet() {
     }
 
     if (accessResult.address) {
-      connectedAddress = accessResult.address;
+      connectedWallet = {
+        type: 'freighter',
+        address: accessResult.address,
+        label: 'Freighter',
+      };
       return {
         success: true,
         address: accessResult.address,
+        walletType: 'freighter',
       };
     }
 
@@ -58,14 +66,90 @@ export async function connectWallet() {
 }
 
 
+export async function createDemoWallet() {
+  try {
+    const storedWallet = readStoredDemoWallet();
+    const keypair = storedWallet?.secret ? Keypair.fromSecret(storedWallet.secret) : Keypair.random();
+
+    if (!storedWallet?.secret) {
+      persistDemoWallet({ secret: keypair.secret() });
+    }
+
+    await fundTestnetAccount(keypair.publicKey());
+
+    connectedWallet = {
+      type: 'demo',
+      address: keypair.publicKey(),
+      label: 'Demo Testnet Wallet',
+      keypair,
+    };
+
+    return {
+      success: true,
+      address: keypair.publicKey(),
+      walletType: 'demo',
+      keypair,
+    };
+  } catch (err) {
+    console.error('Demo wallet creation error:', err);
+    return {
+      success: false,
+      error: err.message || 'Failed to create the demo wallet.',
+    };
+  }
+}
+
+export function setConnectedDemoWallet(keypair) {
+  connectedWallet = {
+    type: 'demo',
+    address: keypair.publicKey(),
+    label: 'Demo Testnet Wallet',
+    keypair,
+  };
+}
+
+export function getConnectedWallet() {
+  return connectedWallet;
+}
+
 export function disconnectWallet() {
-  connectedAddress = null;
+  connectedWallet = null;
 }
  
 export function getConnectedAddress() {
-  return connectedAddress;
+  return connectedWallet?.address || null;
 }
  
 export function isWalletConnected() {
-  return connectedAddress !== null;
+  return connectedWallet !== null;
+}
+
+export function getWalletType() {
+  return connectedWallet?.type || null;
+}
+
+export function canSignTransactions() {
+  return Boolean(connectedWallet?.type === 'freighter' || connectedWallet?.type === 'demo');
+}
+
+function readStoredDemoWallet() {
+  try {
+    const raw = localStorage.getItem(DEMO_WALLET_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistDemoWallet(payload) {
+  localStorage.setItem(DEMO_WALLET_STORAGE_KEY, JSON.stringify(payload));
+}
+
+async function fundTestnetAccount(publicKey) {
+  try {
+    await rpcServer.getAccount(publicKey);
+    return;
+  } catch {
+    await rpcServer.requestAirdrop(publicKey);
+  }
 }

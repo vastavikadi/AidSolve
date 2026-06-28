@@ -1,12 +1,23 @@
 
 import './style.css';
-import { checkFreighter, connectWallet, disconnectWallet, getConnectedAddress, isWalletConnected } from './wallet.js';
-import { fetchBalance, sendPayment, getExplorerUrl } from './stellar.js';
+import {
+  checkFreighter,
+  connectWallet,
+  createDemoWallet,
+  disconnectWallet,
+  getConnectedAddress,
+  isWalletConnected,
+  getWalletType,
+  canSignTransactions,
+} from './wallet.js';
+import { fetchBalance, sendPayment, getExplorerUrl, fetchLiveContractEvents, getContractExplorerUrl } from './stellar.js';
 import {
   showConnectedState,
   showDisconnectedState,
   showFreighterHint,
   hideFreighterHint,
+  showWatchHint,
+  hideWatchHint,
   updateBalanceUI,
   showBalanceLoading,
   hideBalanceLoading,
@@ -21,8 +32,19 @@ import {
   disableSendBtn,
   enableSendBtn,
   copyToClipboard,
+  showWatchOnlyState,
+  setContractLink,
+  setContractStatus,
+  setTransactionStatus,
+  renderLiveEvents,
+  setLiveEventsStatus,
   elements,
 } from './ui.js';
+import { DONATION_CONTRACT_ID } from './config.js';
+
+
+let latestEventCursor = null;
+let liveEventTimer = null;
 
 
 async function initApp() {
@@ -32,11 +54,18 @@ async function initApp() {
   const freighterAvailable = await checkFreighter();
   if (!freighterAvailable) {
     showFreighterHint();
+    showWatchHint();
   } else {
     hideFreighterHint();
+    hideWatchHint();
   }
 
+  setContractLink(getContractExplorerUrl(DONATION_CONTRACT_ID), DONATION_CONTRACT_ID);
+  setContractStatus('Public testnet contract ready');
+  setTransactionStatus('Ready to invoke the contract');
+
   bindEventListeners();
+  startLiveEventFeed();
 
   console.log('AidSolve ready');
 }
@@ -44,6 +73,9 @@ async function initApp() {
 
 function bindEventListeners() {
   elements.connectBtn().addEventListener('click', handleConnect);
+  if (elements.connectWatchBtn()) {
+    elements.connectWatchBtn().addEventListener('click', handleConnectDemo);
+  }
 
   elements.disconnectBtn().addEventListener('click', handleDisconnect);
 
@@ -59,7 +91,6 @@ function bindEventListeners() {
   document.querySelectorAll('.cause-card').forEach((card) => {
     card.addEventListener('click', () => {
       document.querySelectorAll('.cause-card').forEach((c) => c.classList.remove('selected'));
-      // Select this one
       card.classList.add('selected');
 
       const address = card.dataset.address;
@@ -101,7 +132,6 @@ async function handleConnect() {
     showConnectedState(result.address);
     showNotification('Wallet connected successfully!', 'success');
 
-    // Fetch balance immediately
     await handleRefreshBalance();
   } else {
     showNotification(result.error, 'error', 6000);
@@ -122,9 +152,23 @@ async function handleConnect() {
   `;
 }
 
+async function handleConnectDemo() {
+  const result = await createDemoWallet();
+
+  if (result.success) {
+    showWatchOnlyState(result.address);
+    showNotification('Demo wallet created and funded on testnet.', 'success');
+    await handleRefreshBalance();
+    hideWatchHint();
+  } else {
+    showNotification(result.error, 'error', 6000);
+  }
+}
+
 function handleDisconnect() {
   disconnectWallet();
   showDisconnectedState();
+  setTransactionStatus('Disconnected from all wallets');
   showNotification('Wallet disconnected.', 'info');
 }
 
@@ -146,6 +190,38 @@ async function handleRefreshBalance() {
 
   hideBalanceLoading();
 }
+
+async function startLiveEventFeed() {
+  try {
+    setLiveEventsStatus('Loading live contract events...');
+    const feed = await fetchLiveContractEvents(latestEventCursor);
+    latestEventCursor = feed.cursor;
+    renderLiveEvents(feed.events);
+    setLiveEventsStatus(feed.events.length ? 'Live events synced' : 'Waiting for new contract activity');
+  } catch (error) {
+    console.error('Event feed error:', error);
+    setLiveEventsStatus('Event feed unavailable');
+  }
+
+  if (liveEventTimer) {
+    clearInterval(liveEventTimer);
+  }
+
+  liveEventTimer = window.setInterval(async () => {
+    try {
+      const feed = await fetchLiveContractEvents(latestEventCursor);
+      if (feed.events.length) {
+        latestEventCursor = feed.cursor;
+        renderLiveEvents(feed.events);
+        setLiveEventsStatus('Live events refreshed');
+      }
+    } catch (error) {
+      console.error('Live event refresh failed:', error);
+      setLiveEventsStatus('Live event refresh failed');
+    }
+  }, 20000);
+}
+
 async function handleSend(e) {
   e.preventDefault();
 
@@ -169,8 +245,13 @@ async function handleSend(e) {
     return;
   }
 
+  if (!canSignTransactions()) {
+    showNotification('Switch to a signing wallet to submit the contract call.', 'error', 6000);
+    return;
+  }
+
   disableSendBtn();
-  showLoading('Building & signing transaction...');
+  showLoading('Building, signing, and submitting contract transaction...');
 
   const result = await sendPayment(sourceAddress, destination, amount, memo);
 
@@ -180,7 +261,8 @@ async function handleSend(e) {
   if (result.success) {
     const explorerUrl = getExplorerUrl(result.hash);
     showSuccessState(result.hash, explorerUrl, amount);
-    showNotification('Donation sent successfully! 🎉', 'success');
+    setTransactionStatus(`Confirmed on testnet${result.returnValue ? `, return value ${result.returnValue}` : ''}`);
+    showNotification('Contract invocation confirmed on testnet!', 'success');
   } else {
     showFailureState(result.error);
     showNotification(result.error, 'error', 6000);

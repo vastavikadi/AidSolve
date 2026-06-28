@@ -94,6 +94,15 @@
             </svg>
             Connect Freighter
           </button>
+          <button class="btn btn-outline btn-full wallet-alt-btn" id="connectWatchBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v8" />
+              <path d="M8 12h8" />
+            </svg>
+            Create Demo Wallet
+          </button>
           <p class="wallet-hint" id="freighterHint" style="display: none;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10" />
@@ -103,6 +112,14 @@
             Freighter extension not detected.
             <a href="https://www.freighter.app/" target="_blank" rel="noopener">Install Freighter →</a>
           </p>
+          <p class="wallet-hint wallet-hint-secondary" id="watchHint" style="display: none;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v8" />
+              <path d="M8 12h8" />
+            </svg>
+            Demo wallets are created locally, funded on testnet, and can sign contract calls from the browser.
+          </p>
         </div>
 
         <div class="wallet-connected" id="walletConnected" style="display: none;">
@@ -110,6 +127,7 @@
             <div class="address-info">
               <span class="address-label">Connected Address</span>
               <span class="address-value" id="walletAddress">G...</span>
+              <span class="wallet-mode-pill" id="walletModePill">Disconnected</span>
             </div>
             <button class="btn btn-icon" id="copyAddressBtn" title="Copy address">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -134,6 +152,11 @@
                 </svg>
               </button>
             </div>
+          </div>
+
+          <div class="wallet-status-row">
+            <span class="status-pill" id="contractStatus">Public testnet contract ready</span>
+            <span class="status-pill status-pill-neutral" id="transactionStatus">Ready to invoke the contract</span>
           </div>
 
           <button class="btn btn-outline btn-disconnect" id="disconnectBtn">
@@ -269,6 +292,24 @@
       </div>
     </section>
 
+    <section class="live-events-section glass-card" id="liveEventsSection">
+      <div class="card-header">
+        <div class="card-icon send-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20" />
+            <path d="M17 7H9a4 4 0 0 0 0 8h6a4 4 0 0 1 0 8H7" />
+          </svg>
+        </div>
+        <h2 class="card-title">Live Contract Events</h2>
+      </div>
+      <div class="section-inline-status">
+        <span class="status-pill status-pill-live" id="liveEventsStatus">Loading live contract events...</span>
+      </div>
+      <div class="live-events-empty" id="liveEventsEmpty">No contract events yet. Send a contract call to populate this feed.</div>
+      <div class="live-events-list" id="liveEventsList"></div>
+    </section>
+
   </main>
 
   
@@ -286,6 +327,7 @@
   <footer class="footer">
     <p>Built on <a href="https://stellar.org" target="_blank" rel="noopener">Stellar Testnet</a> ·
       Powered by <a href="https://freighter.app" target="_blank" rel="noopener">Freighter Wallet</a></p>
+    <p>Testnet contract: <a id="contractLink" href="#" target="_blank" rel="noopener">Loading contract...</a></p>
     <p class="footer-disclaimer">⚠️ This is a testnet application. No real funds are used.</p>
   </footer>
 

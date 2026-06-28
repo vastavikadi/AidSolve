@@ -21,7 +21,7 @@ During natural disasters and humanitarian crises, traditional donation channels 
 - **Lack of transparency** — donors can't verify if funds reached the right place
 - **Limited accessibility** — people in affected regions may lack banking access
 
-**AidSolve** solves this by enabling instant, transparent, low-fee donations using **XLM** on the **Stellar network**. Donors connect their Freighter wallet, see their balance, and send XLM directly to relief fund addresses — with full transaction transparency on the blockchain.
+**AidSolve** solves this by enabling instant, transparent, low-fee donations through a **Soroban contract on Stellar testnet**. Donors can connect Freighter or create a local demo wallet, see their balance, call the deployed contract from the frontend, and inspect live contract events on the blockchain.
 
 ---
 
@@ -36,15 +36,26 @@ During natural disasters and humanitarian crises, traditional donation channels 
 
 - [Transaction Displayed to User](./assets/transaction_result.png)
 
+- [Wallet options](./assets/wallet_options.png)
+
+## Submission Details
+
+- **Public deployed contract address:** `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
+- **Public event contract address:** `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
+- **Verifiable event transaction hash and link:** [`6bf536e42acb15cfeb2652bb3a44f83ef29303dfcb9bafe19899cf45dcac54ab`](https://stellar.expert/explorer/testnet/tx/6bf536e42acb15cfeb2652bb3a44f83ef29303dfcb9bafe19899cf45dcac54ab)
+- **Live demo:** Add your deployed Vercel/Netlify URL here if available
+
 ## ✨ Features
 
 | Feature | Description |
 |---------|-------------|
 | 🔗 **Wallet Connect** | One-click connection via Freighter browser extension |
+| 🧪 **Demo Wallet** | Local testnet wallet option for signing contract calls without Freighter |
 | 🔌 **Wallet Disconnect** | Clean session-level disconnection with UI reset |
 | 💰 **Balance Display** | Real-time XLM balance fetching with refresh capability |
-| 💸 **Send XLM** | Build, sign (via Freighter), and submit payment transactions |
-| ✅ **Success Feedback** | Green success card with transaction hash + explorer link |
+| 💸 **Contract Call** | Build, sign, and submit a Soroban contract invocation from the frontend |
+| ✅ **Transaction Status** | Live status updates while the contract call is built, signed, and confirmed |
+| 📡 **Event Feed** | Real-time contract event polling from Soroban RPC |
 | ❌ **Failure Feedback** | Red error card with detailed error descriptions |
 | 🎯 **Cause Selection** | Pre-set disaster relief causes (Earthquake, Flood, Wildfire) |
 | ⚡ **Quick Amounts** | One-click preset donation amounts (10, 50, 100, 500 XLM) |
@@ -125,22 +136,26 @@ npm run preview
 2. Approve the connection in the Freighter popup
 3. Your wallet address and XLM balance will appear
 
+Or click **"Create Demo Wallet"** to generate and fund a local testnet wallet that can also sign contract calls.
+
 ### Step 2: Choose a Cause (Optional)
 - Click one of the cause cards (Earthquake Relief, Flood Response, Wildfire Aid)
 - The recipient address and memo will auto-fill
 
 ### Step 3: Send a Donation
-1. Enter (or confirm) the **recipient address**
-2. Enter the **amount** in XLM (or use quick-amount buttons)
-3. Add an optional **memo**
-4. Click **"Send Donation"**
-5. **Approve the transaction** in the Freighter signing popup
+1. Enter an optional memo for the contract call
+2. Click **"Send Donation"** to invoke the deployed testnet contract
+3. **Approve the transaction** in the Freighter signing popup, or let the demo wallet sign locally
 
 ### Step 4: View Transaction Feedback
 - **Success**: Green card showing the transaction hash with a link to [Stellar Expert](https://stellar.expert) explorer
 - **Failure**: Red card with a clear error message (e.g., insufficient balance, invalid address)
 
-### Step 5: Disconnect
+### Step 5: Monitor Live Events
+- The live feed below the form shows contract events in near real time from Soroban RPC.
+- Use it to verify that the contract call is producing observable on-chain activity.
+
+### Step 6: Disconnect
 - Click **"Disconnect"** to end your session
 
 ---
@@ -166,9 +181,9 @@ AidSolve/
 | Module | Responsibility |
 |--------|---------------|
 | **`main.js`** | Bootstraps the app, binds event listeners, coordinates modules |
-| **`wallet.js`** | Wraps `@stellar/freighter-api` for connect, disconnect, and address management |
-| **`stellar.js`** | Wraps `@stellar/stellar-sdk` for Horizon balance queries and payment transactions |
-| **`ui.js`** | All DOM updates — wallet state, balance, forms, feedback cards, toasts, loading |
+| **`wallet.js`** | Wraps Freighter plus a locally generated demo wallet for connect, disconnect, and address management |
+| **`stellar.js`** | Wraps `@stellar/stellar-sdk` for Soroban contract calls, balance queries, and event polling |
+| **`ui.js`** | All DOM updates — wallet state, balance, contract status, feedback cards, event feed, toasts, loading |
 | **`style.css`** | CSS design tokens, glassmorphism cards, animations, responsive breakpoints |
 
 ### Data Flow
@@ -179,7 +194,7 @@ User Action → main.js (handler) → wallet.js / stellar.js → ui.js (render)
 Example: Send Donation
 1. User clicks "Send Donation"
 2. main.js → handleSend() validates inputs
-3. main.js → stellar.sendPayment() builds TX, gets Freighter to sign, submits to Horizon
+3. main.js → stellar.sendPayment() builds a Soroban invocation, signs it, and submits it to RPC
 4. main.js → ui.showSuccessState() or ui.showFailureState() renders result
 ```
 
@@ -204,13 +219,14 @@ Example: Send Donation
 The app is configured to use Stellar **Testnet** by default:
 
 ```javascript
-// src/stellar.js
-const server = new Horizon.Server('https://horizon-testnet.stellar.org');
-const NETWORK_PASSPHRASE = Networks.TESTNET;
+// src/config.js
+export const NETWORK_PASSPHRASE = Networks.TESTNET;
+export const SOROBAN_RPC_URL = 'https://soroban-testnet.stellar.org';
 ```
 
-### Cause Addresses
-The preset cause card addresses are defined in `index.html`. For testnet, they all point to the same demo address. In production, each cause would have its own unique Stellar account.
+### Contract Addresses
+- The frontend calls the public testnet increment contract for the donation action.
+- Live events are fetched from a second testnet contract that emits transfer events.
 
 ---
 
