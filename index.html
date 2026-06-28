@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AidSolve — Disaster Relief Donations on Stellar</title>
+  <meta name="description"
+    content="Donate XLM instantly to disaster relief causes using the Stellar blockchain. Transparent, fast, and low-fee donations powered by Freighter wallet." />
+  <meta name="keywords" content="Stellar, XLM, donation, disaster relief, blockchain, Freighter wallet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+
+<body>
+  
+  <div class="bg-particles" aria-hidden="true">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="14" stroke="url(#logoGrad)" stroke-width="2.5" />
+          <path d="M16 6L19 13H26L20.5 17.5L22.5 25L16 20.5L9.5 25L11.5 17.5L6 13H13L16 6Z" fill="url(#logoGrad)" />
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+              <stop stop-color="#06b6d4" />
+              <stop offset="1" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="brand-name">AidSolve</span>
+    </div>
+    <!-- <div class="nav-network">
+      <span class="network-badge" id="networkBadge">
+        <span class="network-dot"></span>
+        Testnet
+      </span>
+    </div> -->
+  </nav>
+
+ 
+  <main class="app-container">
+
+   
+    <section class="hero" id="hero">
+      <h1 class="hero-title">
+        <span class="hero-title-line">Instant Relief.</span>
+        <span class="hero-title-line gradient-text">Powered by Stellar.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Send XLM donations directly to disaster relief causes. No intermediaries.
+        No delays. Full transparency on the blockchain.
+      </p>
+    </section>
+
+    
+    <section class="wallet-section" id="walletSection">
+      <div class="card glass-card wallet-card" id="walletCard">
+        <div class="card-header">
+          <div class="card-icon wallet-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+            </svg>
+          </div>
+          <h2 class="card-title">Wallet</h2>
+        </div>
+
+        
+        <div class="wallet-disconnected" id="walletDisconnected">
+          <p class="wallet-prompt">Connect your Freighter wallet to get started</p>
+          <button class="btn btn-primary btn-glow" id="connectBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            Connect Freighter
+          </button>
+          <p class="wallet-hint" id="freighterHint" style="display: none;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            Freighter extension not detected.
+            <a href="https://www.freighter.app/" target="_blank" rel="noopener">Install Freighter →</a>
+          </p>
+        </div>
+
+        <div class="wallet-connected" id="walletConnected" style="display: none;">
+          <div class="address-row">
+            <div class="address-info">
+              <span class="address-label">Connected Address</span>
+              <span class="address-value" id="walletAddress">G...</span>
+            </div>
+            <button class="btn btn-icon" id="copyAddressBtn" title="Copy address">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="balance-display" id="balanceDisplay">
+            <span class="balance-label">XLM Balance</span>
+            <div class="balance-row">
+              <span class="balance-value" id="balanceValue">—</span>
+              <span class="balance-unit">XLM</span>
+              <button class="btn btn-icon btn-refresh" id="refreshBalanceBtn" title="Refresh balance">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10" />
+                  <polyline points="1 20 1 14 7 14" />
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-outline btn-disconnect" id="disconnectBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            Disconnect
+          </button>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="causes-section" id="causesSection" style="display: none;">
+      <h2 class="section-title">Choose a Cause</h2>
+      <p class="section-subtitle">Select a relief cause to donate, or enter a custom recipient address below</p>
+      <div class="causes-grid">
+        <button class="cause-card glass-card" data-address="GBZX4364PEPQTDICMIQDZ56K4T75QZCR4NBEYKO6PDRJAHZKGUOJPCXB"
+          data-cause="Earthquake Relief">
+          <div class="cause-emoji">🌍</div>
+          <h3 class="cause-name">Earthquake Relief</h3>
+          <p class="cause-desc">Support communities recovering from seismic disasters</p>
+        </button>
+        <button class="cause-card glass-card" data-address="GBZX4364PEPQTDICMIQDZ56K4T75QZCR4NBEYKO6PDRJAHZKGUOJPCXB"
+          data-cause="Flood Response">
+          <div class="cause-emoji">🌊</div>
+          <h3 class="cause-name">Flood Response</h3>
+          <p class="cause-desc">Help families displaced by severe flooding</p>
+        </button>
+        <button class="cause-card glass-card" data-address="GBZX4364PEPQTDICMIQDZ56K4T75QZCR4NBEYKO6PDRJAHZKGUOJPCXB"
+          data-cause="Wildfire Aid">
+          <div class="cause-emoji">🔥</div>
+          <h3 class="cause-name">Wildfire Aid</h3>
+          <p class="cause-desc">Provide resources for wildfire-affected regions</p>
+        </button>
+      </div>
+    </section>
+
+    
+    <section class="send-section" id="sendSection" style="display: none;">
+      <div class="card glass-card send-card">
+        <div class="card-header">
+          <div class="card-icon send-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </div>
+          <h2 class="card-title">Send Donation</h2>
+        </div>
+        <form id="sendForm" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="recipientAddress">Recipient Address</label>
+            <input type="text" class="form-input" id="recipientAddress" placeholder="G... (Stellar public key)" required
+              spellcheck="false" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sendAmount">Amount (XLM)</label>
+            <div class="input-with-suffix">
+              <input type="number" class="form-input" id="sendAmount" placeholder="0.00" min="0.0000001" step="any"
+                required />
+              <span class="input-suffix">XLM</span>
+            </div>
+            <div class="quick-amounts">
+              <button type="button" class="quick-amount-btn" data-amount="10">10 XLM</button>
+              <button type="button" class="quick-amount-btn" data-amount="50">50 XLM</button>
+              <button type="button" class="quick-amount-btn" data-amount="100">100 XLM</button>
+              <button type="button" class="quick-amount-btn" data-amount="500">500 XLM</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sendMemo">Memo <span class="optional-tag">(optional)</span></label>
+            <input type="text" class="form-input" id="sendMemo" placeholder="e.g., Donation for earthquake relief"
+              maxlength="28" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-glow btn-full" id="sendBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+            Send Donation
+          </button>
+        </form>
+      </div>
+    </section>
+
+    
+    <section class="feedback-section" id="feedbackSection" style="display: none;">
+      
+      <div class="card glass-card feedback-card feedback-success" id="feedbackSuccess" style="display: none;">
+        <div class="feedback-icon-container success-glow">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </div>
+        <h3 class="feedback-title success-text">Donation Successful! 🎉</h3>
+        <p class="feedback-message" id="successMessage">Your XLM has been sent successfully.</p>
+        <div class="tx-hash-container" id="txHashContainer">
+          <span class="tx-hash-label">Transaction Hash</span>
+          <a class="tx-hash-link" id="txHashLink" href="#" target="_blank" rel="noopener">
+            <span id="txHashValue">—</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+          </a>
+        </div>
+        <button class="btn btn-outline" id="newDonationBtn">Make Another Donation</button>
+      </div>
+
+      
+      <div class="card glass-card feedback-card feedback-failure" id="feedbackFailure" style="display: none;">
+        <div class="feedback-icon-container error-glow">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+          </svg>
+        </div>
+        <h3 class="feedback-title error-text">Transaction Failed</h3>
+        <p class="feedback-message" id="failureMessage">Something went wrong. Please try again.</p>
+        <button class="btn btn-outline" id="retryDonationBtn">Try Again</button>
+      </div>
+    </section>
+
+  </main>
+
+  
+  <div class="toast-container" id="toastContainer"></div>
+
+  
+  <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+    <div class="loading-spinner">
+      <div class="spinner-ring"></div>
+      <p class="loading-text" id="loadingText">Processing...</p>
+    </div>
+  </div>
+
+
+  <footer class="footer">
+    <p>Built on <a href="https://stellar.org" target="_blank" rel="noopener">Stellar Testnet</a> ·
+      Powered by <a href="https://freighter.app" target="_blank" rel="noopener">Freighter Wallet</a></p>
+    <p class="footer-disclaimer">⚠️ This is a testnet application. No real funds are used.</p>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>

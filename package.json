@@ -1,0 +1,30 @@
+{
+  "name": "AidSolve",
+  "version": "1.0.0",
+  "description": "AidSolve — Disaster Relief Donations on Stellar Testnet. Send XLM instantly to disaster relief causes via Freighter wallet.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "stellar",
+    "xlm",
+    "freighter",
+    "blockchain",
+    "donation",
+    "disaster-relief"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/freighter-api": "^6.0.1",
+    "@stellar/stellar-sdk": "^16.0.1",
+    "vite": "^8.1.0"
+  },
+  "devDependencies": {
+    "vite-plugin-node-polyfills": "^0.28.0"
+  }
+}
